@@ -12,6 +12,7 @@ const I18N = {
   en: {
     brandTag: "Prove what happened. Hide what isn't theirs.",
     networkOnDemand: 'Testnet configured · live chain checks on demand',
+    hostedReadOnly: 'Hosted demo · read-only · new cases and Testnet actions disabled',
     networkOffline: 'Local server offline',
     uploadTooLarge: 'Image exceeds the 8 MiB upload limit.',
     tabDemo: '1. Live Demo & Tamper Lab',
@@ -83,6 +84,7 @@ const I18N = {
   ru: {
     brandTag: 'Докажи суть дела. Скрой всё лишнее.',
     networkOnDemand: 'Testnet настроен · проверка сети по запросу',
+    hostedReadOnly: 'Демо на хостинге · только просмотр · создание кейсов и Testnet отключены',
     networkOffline: 'Локальный сервер недоступен',
     uploadTooLarge: 'Размер изображения превышает лимит 8 МиБ.',
     tabDemo: '1. Живое демо и симулятор атак',
@@ -154,6 +156,7 @@ const I18N = {
   kk: {
     brandTag: 'Істі дәлелде. Артық жеке деректі жасыр.',
     networkOnDemand: 'Testnet бапталған · желі сұрау бойынша тексеріледі',
+    hostedReadOnly: 'Хостингтегі демо · тек көру · жаңа істер мен Testnet өшірулі',
     networkOffline: 'Жергілікті сервер қолжетімсіз',
     uploadTooLarge: 'Сурет көлемі 8 МиБ шегінен асады.',
     tabDemo: '1. Тірі демо және шабуыл тесті',
@@ -299,10 +302,14 @@ async function checkHealth() {
   try {
     const res = await fetch('/api/health');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    await res.json();
-    pill.dataset.state = 'configured';
+    const health = await res.json();
+    pill.dataset.state = health.readOnly ? 'readonly' : 'configured';
     pill.className = 'pill pill-muted';
-    txt.textContent = (I18N[currentLang] || I18N.en).networkOnDemand;
+    const translations = I18N[currentLang] || I18N.en;
+    txt.textContent = health.readOnly ? translations.hostedReadOnly : translations.networkOnDemand;
+    document.querySelectorAll('.tab-btn[data-tab="create"], .tab-btn[data-tab="cases"]').forEach((button) => {
+      button.disabled = Boolean(health.readOnly);
+    });
   } catch {
     pill.dataset.state = 'offline';
     pill.className = 'pill pill-muted';

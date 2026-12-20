@@ -40,10 +40,17 @@ The tested machine had Node 24.13.0, below the versions required by the SDK's ru
 - **Commands:** `npm start` starts the app; open `http://127.0.0.1:8790`. `npm run testnet:check` makes a read-only public server-info and tip request without reading a wallet or viewing key.
 - **Judge demo:** The default case is simulated and clearly labeled. It needs no wallet or coins and is not an on-chain proof.
 
+### Vercel demo
+
+- Vercel uses the Hono entry point at `src/index.ts` and runs the sample app in read-only mode.
+- The sample demo and local browser verifier are available. Case creation, signing through the server, wallet operations, and chain-scanning POST routes return `403` on the hosted deployment.
+- The hosted demo must not be used with private evidence. It has no durable case database; the preloaded sample is regenerated in the function's temporary `/tmp` storage.
+- Import `BLaiT12/Z_hackaton` in Vercel and use the Hono framework preset with the repository root as the project root. No environment variables are required for the read-only demo.
+
 ## 6. Testing
 
 - `npm run typecheck` — passed on Node 24.13.0.
-- `npm test` — 15 tests passed, including salted Merkle redaction, exported JSON roundtrip, byte tampering, tile swaps, signature forgery, replay, URI/memo bounds, mocked payment amount/confirmation/reorg checks, oversized request rejection, no-store asset/API headers, and chain-amount bounds.
+- `npm test` — 16 tests passed, including salted Merkle redaction, exported JSON roundtrip, byte tampering, tile swaps, signature forgery, replay, URI/memo bounds, mocked payment amount/confirmation/reorg checks, oversized request rejection, no-store asset/API headers, chain-amount bounds, and hosted-demo read-only enforcement.
 - Manual browser check — the demo loaded; pixel tampering, deposit alteration, and signature forgery each changed the verdict to `TAMPERED / REJECTED`; restore returned it to `VERIFIED`. The Testnet status text was also checked in English, Russian, and Kazakh.
 - `npm run testnet:check` — passed as a read-only public endpoint check. This verifies endpoint metadata and tip access only; it does not verify wallet scanning, payment broadcast, or a mined VeilSeal memo.
 
@@ -136,7 +143,7 @@ Only use live verification with a bundle whose viewing key and memo are intended
 - Testnet case addresses and viewing keys are not a production payment or custody design. Review the code and verify any payment independently before sending test coins.
 - A transaction memo commitment does not establish who created the evidence, whether a photo depicts reality, or whether hidden fields contain exceptions. Review the disclosed and redacted coverage.
 - Browser signing keys are local to the browser workflow and do not provide identity verification or durable key backup.
-- The service binds to `127.0.0.1` by default and uses a local store. It has not been hardened for public hosting or multiple untrusted users.
+- The local service binds to `127.0.0.1` by default and uses a local store. It has not been hardened for public case creation or multiple untrusted users. The Vercel entry point blocks case-writing and chain-operation POST routes.
 - Mainnet use, production security, legal admissibility, and unaudited cryptographic claims are out of scope.
 
 ## Development commands

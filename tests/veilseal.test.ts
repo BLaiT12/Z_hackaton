@@ -311,6 +311,33 @@ describe('VeilSeal HTTP API & chain attack resistance', () => {
     expect(tooLargeAmount.status).toBe(400);
   });
 
+  it('keeps the hosted demo read-only while leaving public sample reads available', async () => {
+    const priorDataDir = process.env.VEILSEAL_DATA_DIR;
+    process.env.VEILSEAL_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'veilseal-readonly-'));
+    const app = createApp({ store: makeTempStore(), readOnly: true });
+    try {
+      const health = await app.request('/api/health');
+      expect(health.status).toBe(200);
+      await expect(health.json()).resolves.toMatchObject({ readOnly: true });
+
+      const demo = await app.request('/api/demo');
+      expect(demo.status).toBe(200);
+
+      const create = await app.request('/api/cases', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      expect(create.status).toBe(403);
+      await expect(create.json()).resolves.toMatchObject({
+        error: 'Hosted demo is read-only. Run the project locally to create cases.',
+      });
+    } finally {
+      if (priorDataDir === undefined) delete process.env.VEILSEAL_DATA_DIR;
+      else process.env.VEILSEAL_DATA_DIR = priorDataDir;
+    }
+  });
+
   it('rejects underpayment, handles double payment deterministically, and catches reorg/unconfirmed tx', async () => {
     const store = makeTempStore();
     let scenario: 'underpay' | 'pending' | 'double' | 'reorg_gone' = 'underpay';

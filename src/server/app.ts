@@ -38,6 +38,7 @@ export interface AppDependencies {
   publicDir?: string;
   chainScanner?: typeof scanViewingKeyRecords;
   relaySender?: typeof sendShieldedMemo;
+  readOnly?: boolean;
 }
 
 const CreateCaseRequestSchema = z.object({
@@ -127,6 +128,12 @@ export function createApp(deps: AppDependencies) {
     c.header('Cache-Control', 'no-store');
     await next();
   });
+  app.use('/api/*', async (c, next) => {
+    if (deps.readOnly && c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+      return c.json({ error: 'Hosted demo is read-only. Run the project locally to create cases.' }, 403);
+    }
+    await next();
+  });
   app.use(
     '/api/*',
     bodyLimit({
@@ -161,6 +168,7 @@ export function createApp(deps: AppDependencies) {
       ok: true,
       network: DEFAULT_NETWORK,
       lightwalletdUrl: DEFAULT_LIGHTWALLETD_URL,
+      readOnly: Boolean(deps.readOnly),
       hasRelayWallet: Boolean(wallet),
       relayAddress: wallet?.relayAddress ?? null,
     });

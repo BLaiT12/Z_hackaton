@@ -24,7 +24,7 @@ Build a working, judge-ready prototype for **Zcash Build Weekend 2026 — Catego
    - Party A and Party B can sign the deal manifest with browser/local Ed25519 keys (`Counter-signed` vs `Unilateral claim` badge).
    - Built-in **Ghost Overlay** compares a before-photo against an after-photo using an interactive opacity slider & split curtain.
 4. **Judge Mode & Attack Resistance:**
-   - One-command start (`npm start`) and a preloaded simulated judge case clearly labeled `SIMULATED`. No real Testnet case or mined receipt is currently included.
+   - One-command local start (`npm start`) and a preloaded simulated judge case clearly labeled `SIMULATED`. A Vercel entry point serves that sample in read-only mode. No real Testnet case or mined receipt is currently included.
    - Automated Vitest suite covering: bit-flip tampering, tile swap/shift, replay across deals, short-payment / wrong-amount / wrong-memo rejection, unconfirmed vs confirmed block status, and oversized API request rejection.
 5. **UI & Accessibility:**
    - Clean, responsive UI in English, Russian, and Kazakh (`EN / RU / KK`), checked at `390px`, `768px`, and `1440px`. The page stayed within the viewport; the lab grid used one, two, and three columns respectively. No screenshots are currently attached.
@@ -55,7 +55,7 @@ Build a working, judge-ready prototype for **Zcash Build Weekend 2026 — Catego
 ## 6. Verification status (2026-12-20)
 
 - `npm run typecheck`: passed.
-- `npm test`: 15 tests passed, including request and chain amount bounds, exported JSON roundtrip, and no-store asset/API headers.
+- `npm test`: 16 tests passed, including request and chain amount bounds, exported JSON roundtrip, no-store asset/API headers, and hosted-demo read-only enforcement.
 - `npm run testnet:check`: reached the configured Testnet endpoint and returned server metadata and tip without using a wallet key or sending a transaction.
 - UI tamper controls for a pixel, deposit amount, and forged signature all changed the verdict to rejected; restore returned it to verified.
 - Still required: a real mined Testnet case and independently verified memo, a browser download/file-picker roundtrip, and a live review of account scanning/payment broadcast. The JSON serialization, schema parsing, and offline verification passed in the automated suite and CLI. Responsive viewport dimensions were checked, but screenshots are not attached.

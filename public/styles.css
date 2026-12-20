@@ -47,6 +47,7 @@ code { font-family: var(--mono); font-size: 0.85em; background: #efede5; padding
 .tabs-inner { display: flex; gap: 6px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; }
 .tab-btn { border: 1px solid transparent; background: transparent; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .tab-btn:hover { background: var(--surface-alt); color: var(--ink); }
+.tab-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .tab-btn.active { background: #12151c; color: #fff; }
 
 .main-content { padding-top: 22px; padding-bottom: 48px; }
