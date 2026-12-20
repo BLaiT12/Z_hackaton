@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VeilSeal — Private Dispute &amp; Deal Proof on Zcash</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">VS</div>
+        <div>
+          <div class="brand-name">VeilSeal</div>
+          <div class="brand-tag" data-i18n="brandTag">Prove what happened. Hide what isn't theirs.</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="net-pill" class="pill pill-muted">
+          <span class="dot"></span>
+          <span id="net-pill-text">Checking Zcash node…</span>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="kk">KK</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar" aria-label="Main navigation">
+    <div class="container tabs-inner">
+      <button type="button" class="tab-btn active" data-tab="demo" data-i18n="tabDemo">1. Live Demo &amp; Tamper Lab</button>
+      <button type="button" class="tab-btn" data-tab="create" data-i18n="tabCreate">2. Seal New Evidence</button>
+      <button type="button" class="tab-btn" data-tab="cases" data-i18n="tabCases">3. Cases &amp; Counter-Sign</button>
+      <button type="button" class="tab-btn" data-tab="verify" data-i18n="tabVerify">4. Independent Verifier</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- TAB 1: LIVE DEMO & TAMPER LAB -->
+    <section id="tab-demo" class="tab-panel active">
+      <div class="hero-banner">
+        <div>
+          <span class="badge badge-sim" id="demo-mode-badge">SIMULATED SANDBOX</span>
+          <h1 data-i18n="heroTitle">Apartment Handover &amp; Deposit Dispute</h1>
+          <p class="subtitle" data-i18n="heroSub">
+            Click tiles or personal fields to hide faces, IDs, or bank cards. Unlike plain SHA-256, Merkle-salted redaction keeps the Zcash proof GREEN — while a single altered pixel or coin turns it RED.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="btn-export-demo" data-i18n="btnExportRedacted">Export Redacted .veilproof.json</button>
+          <button type="button" class="btn btn-ghost" id="btn-apply-suggested" data-i18n="btnRedactPrivate">Hide Private Info (Face + IIN + Card)</button>
+          <button type="button" class="btn btn-ghost" id="btn-reveal-all" data-i18n="btnRevealAll">Reveal All</button>
+        </div>
+      </div>
+
+      <div id="demo-loading" class="state-box">Loading sealed demo case…</div>
+      <div id="demo-error" class="state-box state-error" hidden></div>
+
+      <div id="demo-workspace" class="lab-grid" hidden>
+        <!-- Column 1: Photo Tiles + Ghost Overlay -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="photoEvidenceTitle">Visual Evidence (4×4 Salted Tiles)</h2>
+              <p class="muted" data-i18n="photoEvidenceHint">Click any tile to redact or disclose. Switch Ghost Compare to overlay the move-out scuff.</p>
+            </div>
+            <div class="segmented" role="group">
+              <button type="button" class="seg-btn active" id="view-tiles-btn" data-i18n="modeTiles">Redact Tiles</button>
+              <button type="button" class="seg-btn" id="view-ghost-btn" data-i18n="modeGhost">Ghost Compare</button>
+            </div>
+          </div>
+
+          <div id="demo-tile-stage" class="tile-stage-wrap">
+            <div id="demo-tile-grid" class="tile-grid"></div>
+          </div>
+
+          <div id="demo-ghost-stage" class="ghost-wrap" hidden>
+            <div class="ghost-viewport">
+              <img id="ghost-before-img" alt="Before handover" />
+              <img id="ghost-after-img" alt="After handover" class="ghost-after" />
+            </div>
+            <label class="slider-row">
+              <span data-i18n="ghostLabel">Before ↔ After Opacity:</span>
+              <input type="range" id="ghost-slider" min="0" max="100" value="65" />
+              <span id="ghost-pct">65%</span>
+            </label>
+            <div class="form-row" style="margin-top:10px;margin-bottom:4px;">
+              <label for="ghost-after-upload" class="small" data-i18n="ghostUploadLbl">Optional: Upload your own "After" photo to compare</label>
+              <input type="file" id="ghost-after-upload" accept="image/*" />
+            </div>
+            <p class="muted small" data-i18n="ghostNote">New dark scuff appears on Tile [2,1] and Tile [1,2] — comparing directly against the sealed move-in photo.</p>
+          </div>
+        </div>
+
+        <!-- Column 2: Structured Terms -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="fieldsTitle">Agreement Clauses &amp; Deposit</h2>
+              <p class="muted" data-i18n="fieldsHint">Each field has an independent 256-bit salt so hidden values cannot be brute-forced.</p>
+            </div>
+          </div>
+          <div id="demo-fields-list" class="fields-list"></div>
+
+          <div class="attack-box">
+            <h3 data-i18n="attackTitle">Tamper &amp; Attack Simulator</h3>
+            <p class="muted small" data-i18n="attackHint">Test what happens if either party lies or edits 1 byte after sealing:</p>
+            <div class="attack-buttons">
+              <button type="button" class="btn btn-danger-outline" id="atk-pixel" data-i18n="atkPixel">Tamper Tile [2,1] (1 pixel)</button>
+              <button type="button" class="btn btn-danger-outline" id="atk-amount" data-i18n="atkAmount">Alter Deposit (180k → 50k)</button>
+              <button type="button" class="btn btn-danger-outline" id="atk-sig" data-i18n="atkSig">Forge Party B Signature</button>
+              <button type="button" class="btn btn-secondary" id="atk-reset" data-i18n="atkReset">Restore Authentic Bundle</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 3: Cryptographic Verdict -->
+        <div class="card verdict-card">
+          <div class="card-head">
+            <h2 data-i18n="verdictTitle">Cryptographic Verdict</h2>
+            <span id="demo-verdict-badge" class="badge badge-ok">VERIFIED</span>
+          </div>
+          <div id="demo-verdict-body" class="verdict-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SEAL NEW EVIDENCE -->
+    <section id="tab-create" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1 data-i18n="createTitle">Seal New Evidence &amp; Deal Terms</h1>
+          <p class="subtitle" data-i18n="createSub">Photos are sliced and salted inside your browser before sealing. Choose live Zcash Testnet (per-case isolated ZIP-32 address) or instant SIMULATED sandbox.</p>
+        </div>
+        <div class="template-pills">
+          <button type="button" class="btn btn-ghost" data-preset="rental" data-i18n="presetRental">Preset: Rental Handover</button>
+          <button type="button" class="btn btn-ghost" data-preset="resale" data-i18n="presetResale">Preset: Used Phone / Car</button>
+          <button type="button" class="btn btn-ghost" data-preset="witness" data-i18n="presetWitness">Preset: Incident Witness</button>
+        </div>
+      </div>
+
+      <form id="create-form" class="create-grid">
+        <div class="card">
+          <h2 data-i18n="step1Title">1. Case Details &amp; Photo</h2>
+          <div class="form-row">
+            <label data-i18n="lblCategory">Category</label>
+            <select id="in-category">
+              <option value="rental">Rental / Deposit Handover</option>
+              <option value="resale">Used Item / Car Purchase</option>
+              <option value="witness">Incident / Dispute Witness</option>
+              <option value="receipt">Payment / Service Receipt</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label data-i18n="lblTitle">Case Title</label>
+            <input type="text" id="in-title" required value="MacBook Pro 14 Handover &amp; Deposit" />
+          </div>
+          <div class="form-row two-col">
+            <div>
+              <label data-i18n="lblPartyA">Your Name / Role (Party A)</label>
+              <input type="text" id="in-party-a" required value="Seller (A. Timur)" />
+            </div>
+            <div>
+              <label data-i18n="lblGrid">Tile Grid</label>
+              <select id="in-grid">
+                <option value="4">4 × 4 (16 tiles)</option>
+                <option value="6">6 × 6 (36 tiles)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label data-i18n="lblPhoto">Upload Evidence Photo (PNG / JPG / WebP)</label>
+            <input type="file" id="in-photo" accept="image/*" />
+            <p class="muted small" data-i18n="photoDefaultNote">Leave empty to use a generated sample condition photo, or upload any real photo from your device.</p>
+          </div>
+          <div class="preview-box">
+            <canvas id="create-preview-canvas" width="320" height="240"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="step2Title">2. Structured Fields &amp; Zcash Anchor</h2>
+            <button type="button" class="btn btn-ghost small-btn" id="btn-add-field" data-i18n="btnAddField">+ Add Field</button>
+          </div>
+          <div id="create-fields-container" class="create-fields"></div>
+
+          <div class="divider"></div>
+
+          <div class="form-row two-col">
+            <div>
+              <label data-i18n="lblAnchorMode">Anchor Mode</label>
+              <select id="in-anchor-mode">
+                <option value="testnet">Zcash Testnet (Real ZIP-32 Mailbox &amp; Scan)</option>
+                <option value="simulated">Simulated Sandbox (Instant, Not On-Chain)</option>
+              </select>
+            </div>
+            <div>
+              <label data-i18n="lblDepositZat">Anchor / Deposit Amount (TAZ)</label>
+              <input type="text" id="in-amount-zec" value="0.001" />
+            </div>
+          </div>
+
+          <div class="create-actions">
+            <button type="submit" class="btn btn-primary" id="btn-seal-submit" data-i18n="btnSealCreate">Sign (Ed25519) &amp; Seal Evidence</button>
+          </div>
+          <div id="create-status" class="state-box" hidden></div>
+          <div id="create-result" class="result-box" hidden></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 3: CASES & COUNTER-SIGN -->
+    <section id="tab-cases" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1 data-i18n="casesTitle">Sealed Cases &amp; Counter-Signing</h1>
+          <p class="subtitle" data-i18n="casesSub">Party B reviews and counter-signs with their own browser Ed25519 key, pays the ZIP-321 request from any shielded Zcash wallet, or syncs live against testnet.zec.rocks.</p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btn-refresh-cases" data-i18n="btnRefresh">Refresh List</button>
+      </div>
+
+      <div class="cases-layout">
+        <div class="card">
+          <h2 data-i18n="caseListTitle">Saved Cases</h2>
+          <div id="cases-list" class="cases-list"></div>
+        </div>
+        <div class="card" id="case-detail-card">
+          <div id="case-detail-empty" class="state-box" data-i18n="selectCasePrompt">Select a case on the left to counter-sign, inspect ZIP-321 QR, sync Zcash Testnet, or redact &amp; export.</div>
+          <div id="case-detail-body" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INDEPENDENT VERIFIER -->
+    <section id="tab-verify" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1 data-i18n="verifyTitle">Independent Bundle &amp; Zcash Verifier</h1>
+          <p class="subtitle" data-i18n="verifySub">Drop any .veilproof.json file below. Cryptographic Merkle + Ed25519 checks run 100% locally in your browser without trusting our server.</p>
+        </div>
+      </div>
+
+      <div class="verify-grid">
+        <div class="card">
+          <h2 data-i18n="dropTitle">1. Load Proof Bundle (.veilproof.json)</h2>
+          <div id="drop-zone" class="drop-zone">
+            <input type="file" id="verify-file-input" accept=".json,.veilproof.json" />
+            <p data-i18n="dropPrompt">Drop .veilproof.json here or choose a file</p>
+            <button type="button" class="btn btn-ghost" id="btn-load-demo-in-verifier" data-i18n="btnLoadDemoVerify">Load Demo Bundle</button>
+          </div>
+          <textarea id="verify-json-text" rows="8" placeholder="Or paste .veilproof.json content here..."></textarea>
+          <div class="verify-actions">
+            <button type="button" class="btn btn-primary" id="btn-run-browser-verify" data-i18n="btnVerifyClient">Verify Locally in Browser</button>
+            <button type="button" class="btn btn-secondary" id="btn-run-chain-verify" data-i18n="btnVerifyChain">Verify Anchor on Zcash Testnet</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="verifyReportTitle">2. Verification Report</h2>
+            <span id="verify-badge" class="badge badge-muted">AWAITING BUNDLE</span>
+          </div>
+          <div id="verify-output" class="verify-output">
+            <div class="state-box" data-i18n="verifyEmpty">Load a bundle to inspect its Merkle reconstruction, signatures, redacted regions, and Zcash anchor status.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HONEST BOUNDARIES SECTION -->
+    <section class="card boundaries-card">
+      <h2 data-i18n="boundsTitle">Honest Security Model: What Zcash Proves vs. What It Cannot Prove</h2>
+      <div class="bounds-grid">
+        <div>
+          <h3 data-i18n="boundsDoesTitle">Guaranteed by Cryptography &amp; Zcash</h3>
+          <ul>
+            <li data-i18n="bound1"><strong>Proof of existence &amp; integrity:</strong> Disclosed photo tiles and text fields existed unchanged at or before the Zcash block timestamp.</li>
+            <li data-i18n="bound2"><strong>Selective redaction safety:</strong> Every leaf carries an independent 256-bit salt. Hidden tiles/fields reveal only a 32-byte digest—brute-forcing small values ("Yes", "180,000") is infeasible.</li>
+            <li data-i18n="bound3"><strong>Shielded transaction privacy:</strong> Public observers cannot read shielded memo contents. A case viewing-key scan can reveal all outputs available to that key; do not disclose it as a one-case key. The local server also receives case data.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-i18n="boundsNotTitle">Explicit Limitations &amp; Trust Assumptions</h3>
+          <ul>
+            <li data-i18n="bound4"><strong>Not physical truth:</strong> A timestamp cannot prove a camera wasn't pointed at an edited screen or staged scene before sealing—that is why mutual Ed25519 counter-signing matters.</li>
+            <li data-i18n="bound5"><strong>Hidden context risk:</strong> Redacting part of a contract could hide exceptions; the verifier always flags the exact hidden percentage and layout positions.</li>
+            <li data-i18n="bound6"><strong>Testnet &amp; light client:</strong> Built for Zcash Testnet (unaudited). Browser chain checks ask <code>testnet.zec.rocks</code>; run <code>npm run verify</code> against your own node for full trustlessness.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js?v=2"></script>
+</body>
+</html>

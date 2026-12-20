@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.data/
+.env
+*.seed
+*.seed.json
+*.key
+.DS_Store
+coverage/
+scratch/
