@@ -44,12 +44,21 @@
     <!-- TAB 1: LIVE DEMO & TAMPER LAB -->
     <section id="tab-demo" class="tab-panel active">
       <div class="hero-banner">
-        <div>
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span class="hero-kicker-mark" aria-hidden="true"></span>
+            <span data-i18n="heroKicker">PRIVATE EVIDENCE · SELECTIVE PROOF</span>
+          </div>
           <span class="badge badge-sim" id="demo-mode-badge">SIMULATED SANDBOX</span>
-          <h1 data-i18n="heroTitle">Apartment Handover &amp; Deposit Dispute</h1>
+          <h1 data-i18n="heroTitle">Prove the handover. Keep the rest private.</h1>
           <p class="subtitle" data-i18n="heroSub">
-            Click tiles or personal fields to hide faces, IDs, or bank cards. Unlike plain SHA-256, Merkle-salted redaction keeps the Zcash proof GREEN — while a single altered pixel or coin turns it RED.
+            Choose which photo tiles and agreement details to reveal. The browser checks each shared fragment and rejects a changed pixel or field.
           </p>
+          <div class="hero-proof-points" aria-label="How VeilSeal works">
+            <span><b>01</b><span data-i18n="heroStepSeal">Seal the evidence</span></span>
+            <span><b>02</b><span data-i18n="heroStepReveal">Reveal selected parts</span></span>
+            <span><b>03</b><span data-i18n="heroStepVerify">Verify the commitment</span></span>
+          </div>
         </div>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" id="btn-export-demo" data-i18n="btnExportRedacted">Export Redacted .veilproof.json</button>
