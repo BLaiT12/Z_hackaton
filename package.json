@@ -17,7 +17,8 @@
     "wallet": "tsx src/cli/wallet.ts",
     "verify": "tsx src/cli/verify.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:protocol": "esbuild src/protocol/browser-entry.ts --bundle --format=esm --platform=browser --target=es2022 --outfile=public/protocol.bundle.js"
   },
   "dependencies": {
     "@hono/node-server": "^1.14.1",
