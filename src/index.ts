@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createApp } from './server/app.ts';
 import { CaseStore } from './server/store.ts';
 
-const browserProtocolBundle = fs.readFileSync(path.resolve('public/protocol.bundle.js'), 'utf8');
+const browserProtocolBundle = fs.readFileSync(path.resolve('public/assets/protocol.js'), 'utf8');
 
 const app = createApp({
   store: new CaseStore('/tmp/veilseal-vercel-demo'),
