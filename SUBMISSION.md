@@ -74,7 +74,7 @@ Do not put a private repository URL, wallet seed, viewing key, phone number, or 
 - Fixed the JSON download helper to keep the generated object URL alive through the browser's download dispatch.
 - Responsive layouts were checked at 390 px, 768 px, and 1440 px. The document stayed within each viewport and the lab grid showed one, two, and three columns respectively.
 - A redacted demo bundle loaded in the in-app verifier and reported `CRYPTO VERIFIED`, including hidden field and tile counts. The actual download and file-picker roundtrip remains unchecked.
-- Added a Vercel Hono entry point for a read-only public demo. It serves the simulated sample and browser verifier while returning `403` for case-writing and chain-operation POST routes; it uses temporary `/tmp` storage only for the bundled demo seed.
+- Deployed the read-only Vercel demo at https://zhackaton.vercel.app/. It serves the simulated sample and browser verifier while returning `403` for case-writing and chain-operation POST routes; it uses temporary `/tmp` storage only for the bundled demo seed.
 
 ### Open blockers
 
@@ -85,7 +85,7 @@ Do not put a private repository URL, wallet seed, viewing key, phone number, or 
 - Team names/roles, prior AI use, exact ownership of pre-existing code, video, public repository URL, and event form values require owner confirmation.
 - The project is published to the public GitHub repository, but it has not been submitted to the event.
 - The review performed here was an internal code review, not an external security audit or certification.
-- The Vercel deployment still needs to be imported and completed in the authenticated Vercel account.
+
 
 ## Official event references
 
