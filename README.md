@@ -42,7 +42,8 @@ The tested machine had Node 24.13.0, below the versions required by the SDK's ru
 
 ### Vercel demo
 
-- Live demo: https://zhackaton.vercel.app/\n- Vercel uses the Hono entry point at `src/index.ts` and runs the sample app in read-only mode.
+- Live demo: https://zhackaton.vercel.app/
+- Vercel uses the Hono entry point at `src/index.ts` and runs the sample app in read-only mode.
 - The sample demo and local browser verifier are available. Case creation, signing through the server, wallet operations, and chain-scanning POST routes return `403` on the hosted deployment.
 - The hosted demo must not be used with private evidence. It has no durable case database; the preloaded sample is regenerated in the function's temporary `/tmp` storage.
 - The GitHub `main` branch deploys automatically to the project above. No environment variables are required for the read-only demo.
