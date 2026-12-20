@@ -22,7 +22,7 @@ The event asks for a video of three minutes or less that shows a working flow an
 - **0:15–0:45 — Seal and redact.** Open the sandbox, hide the tenant ID and selected photo tiles, and point out the count and positions of hidden leaves.
 - **0:45–1:15 — Verify.** Export the redacted bundle and verify it in the independent browser verifier. Show that the disclosed fragments reconstruct the same root. State clearly that this sample is simulated.
 - **1:15–1:45 — Attack.** Change one pixel. Show `TAMPERED / REJECTED`, then restore the authentic sample and show `VERIFIED`.
-- **1:45–2:20 — Zcash boundary.** A read-only check now confirms the configured lightwalletd endpoint and tip, but there is still no verified VeilSeal transaction. Do not present endpoint reachability as an on-chain receipt. If a real testnet case is independently confirmed later, show its txid, mined height, amount, and memo match without exposing the seed phrase. Otherwise say: “This build does not yet have a verified live VeilSeal receipt; the case shown here is simulated.”
+- **1:45–2:20 — Zcash boundary.** A read-only check confirms the configured lightwalletd endpoint and tip, and a viewing-key scan can inspect records. There is still no verified VeilSeal transaction. Do not present endpoint reachability or the unobserved faucet tx as an on-chain receipt. If a real Testnet case is independently confirmed later, show its txid, mined height, amount, and memo match without exposing any key. Otherwise say: “This build does not yet have a verified live VeilSeal receipt; the case shown here is simulated.”
 - **2:20–2:50 — Limits.** Explain that the commitment does not prove the scene is genuine, the author’s identity, or the meaning of redacted context.
 - **2:50–3:00 — Close.** Summarize the selective-disclosure goal and point to the root README for setup and tests.
 
@@ -60,8 +60,8 @@ Do not put a private repository URL, wallet seed, viewing key, phone number, or 
 
 ### Checks completed
 
-- `npm run typecheck` passed.
-- `npm test` passed: 15 tests, including Merkle redaction, exported JSON roundtrip, pixel tampering, tile swaps, signature forgery, replay, URI/memo bounds, mocked payment/confirmation/reorg cases, oversized request rejection, no-store asset/API headers, and chain-amount bounds.
+- `npm run typecheck` passed under Node 24.22.1.
+- `npm test` passed: 17 tests under Node 24.22.1, including Merkle redaction, exported JSON roundtrip, pixel tampering, tile swaps, signature forgery, replay, URI/memo bounds, mocked payment/confirmation/reorg cases, wallet-policy alignment, oversized request rejection, no-store asset/API headers, and chain-amount bounds.
 - `npm run verify -- examples/sandbox-rental-redacted.veilproof.json` reported `VERIFIED` and explicitly labeled the example `SIMULATED`.
 - A simulated case was created in the browser and opened in the independent verifier. It reported `CRYPTO VERIFIED` and explicitly labeled the chain state simulated.
 - The local UI loaded. Pixel tampering, deposit alteration, and signature forgery each returned `TAMPERED / REJECTED`; restore returned `VERIFIED`. The Testnet status label was checked in English, Russian, and Kazakh.
@@ -79,10 +79,12 @@ Do not put a private repository URL, wallet seed, viewing key, phone number, or 
 ### Open blockers
 
 - `npm run testnet:check` succeeded and returned the endpoint's vendor, protocol version, and testnet tip. This does not establish the payment/memo scan path.
+- Fixed `openSpendWallet` after the live SDK rejected mismatched wallet and transaction-policy confirmation thresholds. The read-only wallet now syncs to the current Testnet tip and reports a zero balance.
+- A Testnet faucet claim via the configured faucet was rejected by its IP cooldown. A PoW faucet payout was rejected with an incorrect NU8 branch ID. Fauzec returned a faucet txid as confirmed at height 4,758,366, but the configured endpoint's viewing-key scan through tip 4,766,175 found no record. This result is not independent proof and is excluded from the demo bundle.
 - No real mined testnet bundle or txid has been verified or included.
 - All three browser attack buttons and the requested responsive viewport sizes were manually exercised. The protocol's JSON serialization, schema parse, and offline verification roundtrip passed. Browser download/file-picker automation could not complete: Chrome's Codex extension lacks local-file access. Enabling that permission would widen extension access, so it was left unchanged.
-- The installed Node 24.13.0 triggers the SDK's security warning. Use a patched supported Node version before repeating live chain work.
-- Team names/roles, prior AI use, exact ownership of pre-existing code, video, public repository URL, and event form values require owner confirmation.
+- Node 24.22.1 was provisioned through npm for the latest checks; Node 24.13.0 still triggers the SDK's CVE-2026-111497 warning.
+- Team: Tabayev Abylay and Kuzhagaliev Nurali, both developers. Confirm which member authored the initial code and prior AI use; the video and remaining personal form values still require owner action.
 - The project is published to the public GitHub repository, but it has not been submitted to the event.
 - The review performed here was an internal code review, not an external security audit or certification.
 

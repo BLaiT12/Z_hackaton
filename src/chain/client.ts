@@ -76,17 +76,23 @@ export async function openWatchWallet(light: LightClient): Promise<WalletClient>
   });
 }
 
-export async function openSpendWallet(light: LightClient): Promise<WalletClient> {
-  return createWalletClient({
+export function getSpendWalletOptions(light: LightClient) {
+  return {
     network: light.network,
     light,
     broadcaster: light,
     storage: { kind: 'memory' },
-    confirmations: CONFIRMATIONS,
+    // Keep the wallet-level setting aligned with the stricter transaction policy.
+    // zcash.js rejects conflicting confirmation values during client creation.
+    confirmations: SHIELDED_ONLY_POLICY.confirmations,
     transactionPolicy: SHIELDED_ONLY_POLICY,
     observation: OBSERVATION,
     recovery: { mode: 'offline' },
-  });
+  } as const;
+}
+
+export async function openSpendWallet(light: LightClient): Promise<WalletClient> {
+  return createWalletClient(getSpendWalletOptions(light));
 }
 
 export interface DerivedAccountInfo {

@@ -23,12 +23,23 @@ import {
   verifyPartySignature,
 } from '../src/protocol/signatures.ts';
 import { buildZip321Uri, parseZip321Uri } from '../src/protocol/zip321.ts';
+import { getSpendWalletOptions, SHIELDED_ONLY_POLICY } from '../src/chain/client.ts';
 import { createApp } from '../src/server/app.ts';
 import { CaseStore } from '../src/server/store.ts';
+import type { LightClient } from '@zcashlabs/zcash.js';
 
 function clone<T>(v: T): T {
   return JSON.parse(JSON.stringify(v)) as T;
 }
+
+describe('Zcash wallet configuration', () => {
+  it('keeps wallet confirmation settings aligned with the shielded spend policy', () => {
+    const light = { network: {} as LightClient['network'] } as LightClient;
+    const options = getSpendWalletOptions(light);
+    expect(options.confirmations).toEqual(SHIELDED_ONLY_POLICY.confirmations);
+    expect(options.transactionPolicy.confirmations).toEqual(options.confirmations);
+  });
+});
 
 describe('VeilSeal cryptographic protocol', () => {
   it('uses independent 256-bit salts so identical short fields produce distinct leaf hashes', () => {

@@ -6,25 +6,27 @@ The project is not audited and is not suitable for mainnet funds or legal eviden
 
 ## 1. Team
 
-- Name: `[add your registered name before submission]`
-- Role: Project author / developer. Confirm this wording and add teammate names and roles if applicable.
+- Tabayev Abylay — developer.
+- Kuzhagaliev Nurali — developer.
 
-The supplied project files do not identify the team. These placeholders must be replaced before submission.
+Confirm that both names match the Luma registrations and confirm each person's role before submission.
 
 ## 2. Project Description
 
 - **Problem:** People may need to show that selected terms or image regions were committed before a dispute without disclosing the entire document or photo.
 - **Audience:** People documenting a handover, resale, receipt, or incident with another party.
 - **How it works:** VeilSeal salts image tiles and structured fields, combines their hashes into a Merkle root, and can place a compact commitment in a shielded Zcash memo. A verifier checks disclosed fragments locally and warns about hidden context.
-- **Prior work:** The repository and its existing implementation were supplied before this continuation. Their original authoring dates and use of AI are not recorded here. This continuation added documentation, fixed a CLI import side effect, added a read-only Testnet check command, and corrected the UI's Testnet status wording.
-- **Code reuse and AI:** Dependencies are listed in `package.json`. Codex assisted with the continuation changes above. Earlier AI use and the provenance of the supplied implementation need confirmation from the project owner.
+- **Prior work:** The team started the project before the event. One of the two listed developers authored the initial implementation; confirm the individual attribution and earlier AI use before submission. This continuation fixed a wallet SDK configuration bug, added/updated documentation and the Testnet check command, and corrected the UI's Testnet status wording.
+- **Code reuse and AI:** Dependencies are listed in `package.json`. Codex assisted with the continuation changes. The team must state whether AI assisted with the pre-existing implementation.
+- **Product research:** [RESEARCH.md](RESEARCH.md) records competitor README claims, candidate ideas, the selection rationale, judge objections, and the limits of current Testnet evidence.
 
 ## 3. Zcash Integration
 
 - The app builds ZIP-321 payment requests and has a Zcash Testnet adapter using `@zcashlabs/zcash.js` and a lightwalletd compatibility wrapper.
 - The simulated demo does not broadcast a transaction. The included example bundles are simulated and must not be described as mined on Zcash.
 - In a real shielded transaction, memo and payment details are not public on-chain. A case viewing key, when disclosed to a verifier, reveals the data available to that key. The local server can see case contents submitted to it; this is not end-to-end secrecy from the server.
-- The read-only Testnet endpoint check succeeded and returned lightwalletd `v0.7.0` plus a current testnet tip. No wallet/viewing key was used. No payment was sent, and no mined example is included.
+- Read-only Testnet endpoint and wallet scans work with Node 24.22.1. The local wallet currently reports a zero TAZ balance. No VeilSeal payment or mined example is included.
+- The configured endpoint reports lightwalletd `v0.7.0`. One faucet claim was rejected for an incorrect NU8 consensus branch ID. A second faucet reported a confirmed txid at height 4,758,366, but the configured endpoint's viewing-key scan through tip 4,766,175 found no record. Treat that faucet result as stale or from a divergent chain, not as a verified payment.
 
 ## 4. Installation
 
@@ -32,7 +34,7 @@ The supplied project files do not identify the team. These placeholders must be 
 - **Dependencies:** Installed with `npm install` from the lockfile. The primary Zcash SDK is `@zcashlabs/zcash.js` 2.0.1.
 - **Installation steps:** Run `npm install` in the repository root.
 
-The tested machine had Node 24.13.0, below the versions required by the SDK's runtime security warning. Type checking and tests passed there, but use one of the listed patched Node versions for further Testnet work.
+Use Node `^22.23.4`, `^24.22.1`, or `>=26.12.1`. Node 24.13.0 triggers the SDK's CVE-2026-111497 warning. The typecheck, automated suite, Testnet endpoint check, and read-only wallet scan were rerun under Node 24.22.1.
 
 ## 5. Running the Project
 
@@ -50,15 +52,15 @@ The tested machine had Node 24.13.0, below the versions required by the SDK's ru
 
 ## 6. Testing
 
-- `npm run typecheck` — passed on Node 24.13.0.
-- `npm test` — 16 tests passed, including salted Merkle redaction, exported JSON roundtrip, byte tampering, tile swaps, signature forgery, replay, URI/memo bounds, mocked payment amount/confirmation/reorg checks, oversized request rejection, no-store asset/API headers, chain-amount bounds, and hosted-demo read-only enforcement.
+- `npm run typecheck` — passed under Node 24.22.1.
+- `npm test` — 17 tests passed under Node 24.22.1, including salted Merkle redaction, exported JSON roundtrip, byte tampering, tile swaps, signature forgery, replay, URI/memo bounds, mocked payment amount/confirmation/reorg checks, wallet confirmation-policy alignment, oversized request rejection, no-store asset/API headers, chain-amount bounds, and hosted-demo read-only enforcement.
 - Manual browser check — the demo loaded; pixel tampering, deposit alteration, and signature forgery each changed the verdict to `TAMPERED / REJECTED`; restore returned it to `VERIFIED`. The Testnet status text was also checked in English, Russian, and Kazakh.
-- `npm run testnet:check` — passed as a read-only public endpoint check. This verifies endpoint metadata and tip access only; it does not verify wallet scanning, payment broadcast, or a mined VeilSeal memo.
+- `npm run testnet:check` — passed as a read-only public endpoint check. `npm run wallet -- status` also synchronized the local wallet and reported zero balance. Neither check verifies payment broadcast or a mined VeilSeal memo.
 
 ## 7. Project Limitations
 
 - No real mined Testnet bundle or live on-chain receipt is included. The current examples are simulated.
-- The endpoint is reachable, but wallet scanning, payment broadcast, and independent verification of a mined VeilSeal memo remain unverified. Retry with a patched Node version before any further chain work.
+- The endpoint and read-only wallet scan work under a patched Node version. Payment broadcast and independent verification of a VeilSeal memo remain unverified. See the faucet and stale-chain result in section 3.
 - The local wallet mnemonic is written unencrypted to `.data/wallet.json`; do not use it for mainnet funds.
 - The current chain verifier and transaction path have not been independently audited. Do not claim an audited single-output disclosure proof.
 - API request bodies are capped at 16 MiB; case creation limits the field and tile counts. This reduces oversized input risk but is not a full hostile-network hardening review.
@@ -112,6 +114,12 @@ This connects to the configured lightwalletd service. The generated mnemonic is 
 
 To inspect the relay wallet status, start the server and use the Cases page, or query `GET /api/wallet/status`. Creating a case in Testnet mode generates a ZIP-321 request and isolated account address; it does not itself send a payment. A payment must be made separately by the user. Confirm the recipient address and amount before paying.
 
+To scan records for the local wallet without printing its viewing key:
+
+```powershell
+npm run wallet -- scan [fromHeight]
+```
+
 To independently scan a viewing key from a height:
 
 ```powershell
@@ -146,6 +154,12 @@ Only use live verification with a bundle whose viewing key and memo are intended
 - Browser signing keys are local to the browser workflow and do not provide identity verification or durable key backup.
 - The local service binds to `127.0.0.1` by default and uses a local store. It has not been hardened for public case creation or multiple untrusted users. The Vercel entry point blocks case-writing and chain-operation POST routes.
 - Mainnet use, production security, legal admissibility, and unaudited cryptographic claims are out of scope.
+
+## 8. Demo
+
+- Application: [https://zhackaton.vercel.app/](https://zhackaton.vercel.app/) (read-only simulated judge demo)
+- Video: `[add the Telegram Submission post URL after recording and posting the demo]`
+- The hosted sample is simulated and is not a Testnet receipt. Do not describe it as an on-chain proof.
 
 ## Development commands
 

@@ -12,7 +12,7 @@ Build a working, judge-ready prototype for **Zcash Build Weekend 2026 — Catego
 ## 3. Acceptance Criteria
 1. **Real Zcash Testnet Integration:**
    - Connects to `https://testnet.zec.rocks:443` via `@zcashlabs/zcash.js@2.0.1` (with `lightwalletd` protocol compatibility wrapper).
-   - The read-only connection to `https://testnet.zec.rocks:443` and lightwalletd metadata/tip lookup are verified. ZIP-32 account derivation and ZIP-321 request/QR code exist in the implementation but have not been verified in a live paid flow.
+   - The read-only connection to `https://testnet.zec.rocks:443`, lightwalletd metadata/tip lookup, ZIP-32 account derivation, and local viewing-key wallet scan are verified. No VeilSeal live payment has been verified.
    - A Testnet scan can match outputs visible to a case UFVK by memo, amount, and optionally txid. It does not prove selective disclosure of one output, and this live payment flow remains unverified.
    - The shipped `examples/` bundles are simulated. No real, mined example bundle is currently included.
 2. **Selective Redaction Merkle Engine (Images + Structured Fields):**
@@ -55,7 +55,7 @@ Build a working, judge-ready prototype for **Zcash Build Weekend 2026 — Catego
 ## 6. Verification status (2026-12-20)
 
 - `npm run typecheck`: passed.
-- `npm test`: 16 tests passed, including request and chain amount bounds, exported JSON roundtrip, no-store asset/API headers, and hosted-demo read-only enforcement.
+- `npm test`: 17 tests passed under Node 24.22.1, including request and chain amount bounds, wallet/transaction confirmation-policy alignment, exported JSON roundtrip, no-store asset/API headers, and hosted-demo read-only enforcement.
 - `npm run testnet:check`: reached the configured Testnet endpoint and returned server metadata and tip without using a wallet key or sending a transaction.
 - UI tamper controls for a pixel, deposit amount, and forged signature all changed the verdict to rejected; restore returned it to verified.
 - Still required: a real mined Testnet case and independently verified memo, a browser download/file-picker roundtrip, and a live review of account scanning/payment broadcast. The JSON serialization, schema parsing, and offline verification passed in the automated suite and CLI. Responsive viewport dimensions were checked, but screenshots are not attached.
